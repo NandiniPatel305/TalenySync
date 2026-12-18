@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Course Recommendations – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>📚 Learning Recommendations</h1>
+    <p>Courses curated based on your skill gaps and top job requirements</p>
+  </div>
+
+  {% if gap_skills %}
+  <div style="background:#2a1a00;border:1px solid var(--amber);border-radius:10px;padding:1rem 1.4rem;margin-bottom:1.8rem;">
+    <strong style="color:var(--amber);">⚡ Your Skill Gaps</strong> — These skills appear most in jobs you're missing:
+    <div style="margin-top:.6rem;">
+      {% for sk in gap_skills %}<span class="skill-tag missing">{{ sk }}</span>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Course Cards -->
+  <div class="grid-3">
+    {% for course in courses %}
+    <div class="card" style="border-top:3px solid {{ course.color }};display:flex;flex-direction:column;">
+      <div style="font-size:2rem;margin-bottom:.8rem;">{{ course.icon }}</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem;">
+        <h3 style="color:var(--white);font-size:1rem;">{{ course.title }}</h3>
+        {% if course.gap %}<span style="background:#2a1a00;color:var(--amber);border:1px solid var(--amber);border-radius:12px;font-size:.7rem;padding:.15rem .5rem;white-space:nowrap;">Gap Skill</span>{% endif %}
+      </div>
+      <p style="font-size:.83rem;color:var(--gray);line-height:1.5;flex:1;margin-bottom:.8rem;">{{ course.desc }}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;">
+        <span class="skill-tag" style="color:{{ course.color }};border-color:{{ course.color }}">{{ course.skill }}</span>
+        <span style="font-size:.8rem;color:var(--gray)">{{ course.duration }}</span>
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <a href="{{ course.url }}" target="_blank" class="btn btn-teal btn-sm" style="flex:1;justify-content:center;">
+          <i class="fa fa-external-link-alt"></i> Start Learning
+        </a>
+        <span style="background:var(--bg3);color:var(--gray);border-radius:6px;padding:.3rem .6rem;font-size:.78rem;display:flex;align-items:center;">{{ course.level }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

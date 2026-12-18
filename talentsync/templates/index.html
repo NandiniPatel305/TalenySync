@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>TalentSync – Smart Skill-to-Opportunity Matching</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#0A1628; --bg2:#0F2040; --bg3:#132550;
+      --teal:#00C2CB; --teal2:#009BA3; --violet:#7C5CBF;
+      --mint:#10B981; --amber:#F59E0B; --coral:#F87171;
+      --white:#FFFFFF; --offwh:#D4E2F4; --gray:#6B8CAE; --div:#1A3060;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--offwh); font-family:'Segoe UI',sans-serif; }
+
+    /* NAV */
+    nav {
+      background:var(--bg2); border-bottom:1px solid var(--div);
+      padding:.9rem 2.5rem; display:flex; justify-content:space-between; align-items:center;
+      position:sticky; top:0; z-index:100;
+    }
+    .brand { font-size:1.5rem; font-weight:800; color:var(--white); text-decoration:none; }
+    .brand span { color:var(--teal); }
+    .nav-btns { display:flex; gap:.8rem; }
+    .btn {
+      padding:.45rem 1.2rem; border-radius:7px; font-size:.9rem; font-weight:600;
+      cursor:pointer; border:none; text-decoration:none; transition:all .2s;
+    }
+    .btn-teal  { background:var(--teal); color:var(--bg); }
+    .btn-teal:hover { background:var(--teal2); }
+    .btn-outline { background:transparent; color:var(--teal); border:1.5px solid var(--teal); }
+    .btn-outline:hover { background:var(--teal); color:var(--bg); }
+
+    /* HERO */
+    .hero {
+      min-height:90vh; display:flex; align-items:center; justify-content:center;
+      text-align:center; padding:4rem 2rem;
+      background: radial-gradient(ellipse at 70% 30%, #0d2a4a 0%, var(--bg) 60%);
+      position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; width:600px; height:600px; border-radius:50%;
+      background:radial-gradient(circle, rgba(0,194,203,.08), transparent 70%);
+      top:-100px; right:-100px; pointer-events:none;
+    }
+    .hero::after {
+      content:''; position:absolute; width:400px; height:400px; border-radius:50%;
+      background:radial-gradient(circle, rgba(124,92,191,.07), transparent 70%);
+      bottom:-80px; left:-80px; pointer-events:none;
+    }
+    .hero-content { position:relative; z-index:1; max-width:700px; }
+    .hero-badge {
+      display:inline-block; background:var(--bg3); color:var(--teal);
+      border:1px solid var(--div); border-radius:20px; padding:.3rem 1rem;
+      font-size:.82rem; margin-bottom:1.5rem;
+    }
+    .hero h1 {
+      font-size:3.2rem; font-weight:900; color:var(--white); line-height:1.15;
+      margin-bottom:1.2rem;
+    }
+    .hero h1 span { color:var(--teal); }
+    .hero p { font-size:1.1rem; color:var(--gray); margin-bottom:2.2rem; line-height:1.7; }
+    .hero-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+    .btn-lg { padding:.75rem 2rem; font-size:1rem; border-radius:8px; }
+
+    /* STATS */
+    .stats-bar {
+      background:var(--bg2); border-top:1px solid var(--div); border-bottom:1px solid var(--div);
+      display:flex; justify-content:center; gap:4rem; padding:1.8rem 2rem; flex-wrap:wrap;
+    }
+    .stat-item { text-align:center; }
+    .stat-num { font-size:2rem; font-weight:800; color:var(--teal); }
+    .stat-lbl { font-size:.8rem; color:var(--gray); margin-top:.2rem; }
+
+    /* FEATURES */
+    .section { padding:5rem 2rem; max-width:1100px; margin:0 auto; }
+    .section-title { text-align:center; margin-bottom:3rem; }
+    .section-title h2 { font-size:2rem; color:var(--white); margin-bottom:.5rem; }
+    .section-title p  { color:var(--gray); font-size:1rem; }
+    .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; }
+    .feature-card {
+      background:var(--bg2); border:1px solid var(--div); border-radius:12px;
+      padding:1.8rem; transition:transform .2s, border-color .2s;
+    }
+    .feature-card:hover { transform:translateY(-4px); border-color:var(--teal); }
+    .feature-icon {
+      width:52px; height:52px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.4rem; margin-bottom:1.2rem;
+    }
+    .feature-card h3 { font-size:1.05rem; color:var(--white); margin-bottom:.5rem; }
+    .feature-card p  { font-size:.88rem; color:var(--gray); line-height:1.6; }
+
+    /* HOW IT WORKS */
+    .how-section { background:var(--bg2); padding:5rem 2rem; }
+    .steps { display:flex; justify-content:center; gap:0; flex-wrap:wrap; max-width:900px; margin:0 auto; }
+    .step {
+      flex:1; min-width:160px; text-align:center; padding:1.5rem 1rem;
+      position:relative;
+    }
+    .step::after {
+      content:'→'; position:absolute; right:-10px; top:2rem;
+      font-size:1.5rem; color:var(--div);
+    }
+    .step:last-child::after { display:none; }
+    .step-num {
+      width:52px; height:52px; border-radius:50%; border:2px solid var(--teal);
+      color:var(--teal); font-size:1.2rem; font-weight:800;
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 1rem;
+    }
+    .step h4 { font-size:.9rem; color:var(--white); margin-bottom:.3rem; }
+    .step p  { font-size:.8rem; color:var(--gray); }
+
+    /* ROLES */
+    .roles-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; }
+    .role-card {
+      border-radius:12px; padding:2rem; text-align:center;
+    }
+    .role-card.student  { background:#0a2a30; border:1px solid var(--teal);   }
+    .role-card.recruiter{ background:#1a1030; border:1px solid var(--violet);  }
+    .role-card.admin    { background:#0a2010; border:1px solid var(--mint);    }
+    .role-card i { font-size:2.5rem; margin-bottom:1rem; display:block; }
+    .role-card h3 { font-size:1.1rem; color:var(--white); margin-bottom:.8rem; }
+    .role-card ul { list-style:none; text-align:left; }
+    .role-card ul li { font-size:.85rem; color:var(--gray); padding:.3rem 0; }
+    .role-card ul li::before { content:'✓ '; color:inherit; }
+
+    /* CTA */
+    .cta-section {
+      text-align:center; padding:5rem 2rem;
+      background:linear-gradient(135deg, #0a2030, #0a1628);
+    }
+    .cta-section h2 { font-size:2.2rem; color:var(--white); margin-bottom:1rem; }
+    .cta-section p  { color:var(--gray); font-size:1rem; margin-bottom:2rem; }
+
+    footer {
+      background:var(--bg2); border-top:1px solid var(--div);
+      text-align:center; padding:2rem; color:var(--gray); font-size:.82rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="/">Talent<span>Sync</span></a>
+  <div class="nav-btns">
+    <a href="/login"    class="btn btn-outline">Login</a>
+    <a href="/register" class="btn btn-teal">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🚀 Smart Skill-to-Opportunity Matching Platform</div>
+    <h1>Connecting <span>Skills</span><br>With Opportunities</h1>
+    <p>TalentSync uses intelligent skill matching to connect students with the right jobs,<br>
+       identify skill gaps, and help recruiters find the perfect candidates — instantly.</p>
+    <div class="hero-btns">
+      <a href="/register" class="btn btn-teal btn-lg"><i class="fa fa-rocket"></i> Get Started Free</a>
+      <a href="/login"    class="btn btn-outline btn-lg"><i class="fa fa-sign-in-alt"></i> Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">500+</div><div class="stat-lbl">Students Matched</div></div>
+  <div class="stat-item"><div class="stat-num">120+</div><div class="stat-lbl">Jobs Available</div></div>
+  <div class="stat-item"><div class="stat-num">95%</div><div class="stat-lbl">Match Accuracy</div></div>
+  <div class="stat-item"><div class="stat-num">30+</div><div class="stat-lbl">Recruiting Partners</div></div>
+</div>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="section-title">
+    <h2>Why TalentSync?</h2>
+    <p>Everything you need — from profile to placement</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#0a2a30;color:#00C2CB"><i class="fa fa-brain"></i></div>
+      <h3>Smart Skill Matching</h3>
+      <p>Our algorithm compares your skills with job requirements and gives you a real match score.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#1a1030;color:#7C5CBF"><i class="fa fa-chart-line"></i></div>
+      <h3>Skill Gap Analysis</h3>
+      <p>See exactly which skills are missing for your dream job and get course recommendations.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#0a2010;color:#10B981"><i class="fa fa-users"></i></div>
+      <h3>Recruiter Dashboard</h3>
+      <p>Recruiters get ranked candidates instantly. No more manual filtering or wasted time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#2a2000;color:#F59E0B"><i class="fa fa-bell"></i></div>
+      <h3>Real-time Notifications</h3>
+      <p>Get notified instantly when your application status changes or a new matching job is posted.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#2a1010;color:#F87171"><i class="fa fa-file-upload"></i></div>
+      <h3>Resume Upload</h3>
+      <p>Upload your resume and let recruiters view your complete profile in one click.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#0a2a30;color:#00C2CB"><i class="fa fa-search"></i></div>
+      <h3>Advanced Search</h3>
+      <p>Filter jobs by type, skills, location and salary. Find exactly what you're looking for.</p>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="section-title">
+      <h2>How It Works</h2>
+      <p>From signup to your dream job in 5 steps</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h4>Register</h4><p>Create your account</p></div>
+      <div class="step"><div class="step-num">2</div><h4>Build Profile</h4><p>Add skills & resume</p></div>
+      <div class="step"><div class="step-num">3</div><h4>Get Matched</h4><p>See your match scores</p></div>
+      <div class="step"><div class="step-num">4</div><h4>Apply</h4><p>One-click apply</p></div>
+      <div class="step"><div class="step-num">5</div><h4>Get Hired</h4><p>Track your status</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ROLES -->
+<div class="section">
+  <div class="section-title">
+    <h2>Built for Everyone</h2>
+    <p>Separate powerful dashboards for each user type</p>
+  </div>
+  <div class="roles-grid">
+    <div class="role-card student">
+      <i class="fa fa-user-graduate" style="color:#00C2CB"></i>
+      <h3 style="color:#00C2CB">Students & Job Seekers</h3>
+      <ul style="color:#00C2CB">
+        <li>Create your skill profile</li>
+        <li>See match scores for every job</li>
+        <li>Upload resume & apply instantly</li>
+        <li>Track all applications</li>
+        <li>Get skill gap insights</li>
+      </ul>
+    </div>
+    <div class="role-card recruiter">
+      <i class="fa fa-building" style="color:#7C5CBF"></i>
+      <h3 style="color:#7C5CBF">Recruiters</h3>
+      <ul style="color:#7C5CBF">
+        <li>Post job openings easily</li>
+        <li>Get auto-ranked candidates</li>
+        <li>View applicant match scores</li>
+        <li>Shortlist or hire with one click</li>
+        <li>Manage all postings</li>
+      </ul>
+    </div>
+    <div class="role-card admin">
+      <i class="fa fa-shield-alt" style="color:#10B981"></i>
+      <h3 style="color:#10B981">Admin</h3>
+      <ul style="color:#10B981">
+        <li>Manage all users</li>
+        <li>Monitor job postings</li>
+        <li>View platform statistics</li>
+        <li>Control access & roles</li>
+        <li>Full system overview</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to find your perfect match?</h2>
+  <p>Join TalentSync today — free for students and recruiters.</p>
+  <a href="/register" class="btn btn-teal btn-lg"><i class="fa fa-rocket"></i> Create Free Account</a>
+  <div style="margin-top:1.5rem; font-size:.85rem; color:var(--gray)">
+    Demo accounts available &nbsp;|&nbsp; No credit card needed
+  </div>
+</div>
+
+<footer>
+  &copy; 2024 TalentSync &nbsp;|&nbsp; Nandini Patel &nbsp;•&nbsp; Dhruvi Darji &nbsp;•&nbsp; Jiya Thakker
+  <br><span style="color:#1A3060;font-size:.75rem;">Built with Flask + SQLite</span>
+</footer>
+
+</body>
+</html>

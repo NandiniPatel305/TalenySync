@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}AI Job Recommendations – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>🧠 AI Job Recommendations</h1>
+    <p>Powered by Claude AI — personalized matches based on your full profile</p>
+  </div>
+
+  <div style="background:linear-gradient(135deg,#0a2a30,#0a1628);border:1px solid var(--teal);border-radius:12px;padding:1.2rem 1.5rem;margin-bottom:2rem;display:flex;align-items:center;gap:1rem;">
+    <div style="font-size:2rem;">🤖</div>
+    <div>
+      <div style="color:var(--teal);font-weight:700;font-size:1rem;">AI Analysis Complete</div>
+      <div style="color:var(--gray);font-size:.85rem;">Claude analyzed your skills, education and experience against all available jobs to find your best matches.</div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:1.5rem;">
+  {% for item in recommendations %}
+  {% set job = item.job %}
+  <div class="card" style="border-left:4px solid var(--teal);padding:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+      <div>
+        <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.3rem;">
+          <h3 style="color:var(--white);font-size:1.1rem;">{{ job.title }}</h3>
+          <span style="background:#0a2a30;color:var(--teal);border:1px solid var(--teal);border-radius:12px;font-size:.72rem;padding:.2rem .6rem;">🤖 AI Pick</span>
+        </div>
+        <div class="job-meta">
+          <span><i class="fa fa-building"></i> {{ job.company }}</span>
+          <span><i class="fa fa-map-marker-alt"></i> {{ job.location }}</span>
+          <span><i class="fa fa-clock"></i> {{ job.job_type }}</span>
+          {% if job.salary %}<span><i class="fa fa-rupee-sign"></i> {{ job.salary }}</span>{% endif %}
+        </div>
+      </div>
+      <!-- AI Score Circle -->
+      <div style="text-align:center;min-width:70px;">
+        <div style="width:64px;height:64px;border-radius:50%;
+          background:{% if item.ai_score >= 80 %}#0a3020{% elif item.ai_score >= 60 %}#2a2000{% else %}#1a1030{% endif %};
+          border:2px solid {% if item.ai_score >= 80 %}var(--mint){% elif item.ai_score >= 60 %}var(--amber){% else %}var(--violet){% endif %};
+          display:flex;align-items:center;justify-content:center;
+          font-size:1rem;font-weight:800;
+          color:{% if item.ai_score >= 80 %}var(--mint){% elif item.ai_score >= 60 %}var(--amber){% else %}var(--violet){% endif %};">
+          {{ item.ai_score }}%
+        </div>
+        <div style="font-size:.7rem;color:var(--gray);margin-top:.3rem;">AI Score</div>
+      </div>
+    </div>
+
+    <!-- AI Match Reason -->
+    <div style="background:var(--bg);border-radius:8px;padding:.9rem 1rem;margin-bottom:1rem;border-left:3px solid var(--teal);">
+      <div style="font-size:.78rem;color:var(--teal);font-weight:700;margin-bottom:.3rem;">🤖 WHY THIS JOB SUITS YOU</div>
+      <p style="font-size:.88rem;color:var(--offwh);line-height:1.6;">{{ item.match_reason }}</p>
+    </div>
+
+    <!-- Skills -->
+    <div style="margin-bottom:.8rem;">
+      <div style="font-size:.78rem;color:var(--gray);margin-bottom:.4rem;">REQUIRED SKILLS</div>
+      {% for sk in item.req_skills %}
+        <span class="skill-tag {% if sk in my_skills %}matched{% else %}missing{% endif %}">
+          {% if sk in my_skills %}✓ {% else %}+ {% endif %}{{ sk }}
+        </span>
+      {% endfor %}
+    </div>
+
+    <!-- Missing skills -->
+    {% if item.missing_skills %}
+    <div style="background:#2a1a00;border-radius:8px;padding:.7rem 1rem;margin-bottom:.8rem;">
+      <div style="font-size:.78rem;color:var(--amber);font-weight:700;margin-bottom:.3rem;">⚡ SKILLS TO LEARN</div>
+      <div>{% for sk in item.missing_skills %}<span class="skill-tag missing">{{ sk }}</span>{% endfor %}</div>
+    </div>
+    {% endif %}
+
+    <!-- Growth tip -->
+    {% if item.growth_tip %}
+    <div style="font-size:.84rem;color:var(--gray);border-top:1px solid var(--div);padding-top:.7rem;margin-bottom:.8rem;">
+      💡 <em>{{ item.growth_tip }}</em>
+    </div>
+    {% endif %}
+
+    <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-teal btn-sm">
+      <i class="fa fa-eye"></i> View & Apply
+    </a>
+  </div>
+  {% endfor %}
+  </div>
+
+  <div style="text-align:center;margin-top:2rem;">
+    <a href="{{ url_for('jobs') }}" class="btn btn-outline"><i class="fa fa-briefcase"></i> Browse All Jobs</a>
+    &nbsp;
+    <a href="{{ url_for('ai_recommendations') }}" class="btn btn-teal"><i class="fa fa-sync"></i> Refresh AI Picks</a>
+  </div>
+</div>
+{% endblock %}

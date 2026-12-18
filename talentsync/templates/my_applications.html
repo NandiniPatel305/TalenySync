@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Applications – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>📋 My Applications</h1>
+    <p>Track all your job applications in one place</p>
+  </div>
+
+  {% if apps %}
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+  {% for app in apps %}
+  <div class="job-card">
+    <div class="job-card-body" style="flex:1">
+      <h3>{{ app.title }}</h3>
+      <div class="job-meta">
+        <span><i class="fa fa-building"></i> {{ app.company }}</span>
+        <span><i class="fa fa-map-marker-alt"></i> {{ app.location }}</span>
+        <span><i class="fa fa-clock"></i> {{ app.job_type }}</span>
+        {% if app.salary %}<span><i class="fa fa-rupee-sign"></i> {{ app.salary }}</span>{% endif %}
+      </div>
+      <div style="font-size:.82rem;color:var(--gray);margin-top:.3rem;">
+        <i class="fa fa-calendar"></i> Applied on {{ app.applied_at[:10] }}
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.6rem;">
+      {% if app.match_score >= 70 %}
+        <div class="score-badge score-high">{{ app.match_score }}%</div>
+      {% elif app.match_score >= 40 %}
+        <div class="score-badge score-medium">{{ app.match_score }}%</div>
+      {% else %}
+        <div class="score-badge score-low">{{ app.match_score }}%</div>
+      {% endif %}
+      <span class="status-pill status-{{ app.status }}">{{ app.status }}</span>
+      <a href="{{ url_for('job_detail', job_id=app.job_id) }}" class="btn btn-outline btn-sm">View</a>
+    </div>
+  </div>
+  {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:4rem;color:var(--gray);">
+    <i class="fa fa-file-alt" style="font-size:2.5rem;margin-bottom:1rem;display:block;"></i>
+    You haven't applied to any jobs yet.<br>
+    <a href="{{ url_for('jobs') }}" style="color:var(--teal)">Browse jobs and start applying</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

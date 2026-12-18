@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>💼 Browse Jobs</h1>
+    <p>{{ jobs|length }} opportunities found — ranked by your skill match</p>
+  </div>
+
+  <!-- Search/Filter -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <form method="GET" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+      <div class="form-group" style="flex:2;min-width:200px;margin:0;">
+        <label>Search</label>
+        <input type="text" name="search" value="{{ search }}" placeholder="Job title, company, keywords..."/>
+      </div>
+      <div class="form-group" style="flex:1;min-width:140px;margin:0;">
+        <label>Job Type</label>
+        <select name="type">
+          <option value="">All Types</option>
+          <option value="Full-time"  {% if jtype=='Full-time'  %}selected{% endif %}>Full-time</option>
+          <option value="Internship" {% if jtype=='Internship' %}selected{% endif %}>Internship</option>
+          <option value="Part-time"  {% if jtype=='Part-time'  %}selected{% endif %}>Part-time</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-teal" style="height:42px">
+        <i class="fa fa-search"></i> Search
+      </button>
+      {% if search or jtype %}
+      <a href="{{ url_for('jobs') }}" class="btn btn-outline" style="height:42px">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+
+  {% if jobs %}
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+  {% for item in jobs %}
+  {% set job = item.job %}
+  {% set score = item.score %}
+  {% set req_skills = item.req_skills %}
+  <div class="job-card">
+    <div class="job-card-body" style="flex:1">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.3rem;">
+        <h3>{{ job.title }}</h3>
+        <span class="status-pill status-applied">{{ job.job_type }}</span>
+      </div>
+      <div class="job-meta">
+        <span><i class="fa fa-building"></i> {{ job.company }}</span>
+        <span><i class="fa fa-map-marker-alt"></i> {{ job.location }}</span>
+        {% if job.salary %}<span><i class="fa fa-rupee-sign"></i> {{ job.salary }}</span>{% endif %}
+        <span><i class="fa fa-calendar"></i> {{ job.created_at[:10] }}</span>
+      </div>
+      {% if job.description %}
+      <p style="font-size:.85rem;color:var(--gray);margin:.4rem 0;line-height:1.5;">{{ job.description[:120] }}{% if job.description|length > 120 %}...{% endif %}</p>
+      {% endif %}
+      <div>{% for sk in req_skills %}<span class="skill-tag">{{ sk }}</span>{% endfor %}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:.7rem;min-width:90px;">
+      {% if score is not none %}
+        {% if score >= 70 %}
+          <div class="score-badge score-high">{{ score }}%</div>
+        {% elif score >= 40 %}
+          <div class="score-badge score-medium">{{ score }}%</div>
+        {% else %}
+          <div class="score-badge score-low">{{ score }}%</div>
+        {% endif %}
+        <div style="font-size:.72rem;color:var(--gray);text-align:center;">match</div>
+      {% endif %}
+      <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-teal btn-sm">
+        {% if job.id in applied_ids %}✅ Applied{% else %}View Job{% endif %}
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:4rem;color:var(--gray);">
+    <i class="fa fa-search" style="font-size:2.5rem;margin-bottom:1rem;display:block;"></i>
+    No jobs found matching your search.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

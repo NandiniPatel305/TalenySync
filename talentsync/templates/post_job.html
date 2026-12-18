@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Post a Job – TalentSync{% endblock %}
+{% block content %}
+<div class="container" style="max-width:700px;">
+  <div class="page-header">
+    <h1>📝 Post a New Job</h1>
+    <p>Fill in the details below to attract the best candidates</p>
+  </div>
+  <div class="card card-violet">
+    <form method="POST">
+      <div class="grid-2">
+        <div class="form-group">
+          <label><i class="fa fa-heading"></i> Job Title *</label>
+          <input type="text" name="title" placeholder="Frontend Developer" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fa fa-building"></i> Company Name *</label>
+          <input type="text" name="company" placeholder="TCS, Infosys..." required/>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label><i class="fa fa-map-marker-alt"></i> Location</label>
+          <input type="text" name="location" placeholder="Mumbai, Remote..."/>
+        </div>
+        <div class="form-group">
+          <label><i class="fa fa-clock"></i> Job Type</label>
+          <select name="job_type">
+            <option>Full-time</option>
+            <option>Internship</option>
+            <option>Part-time</option>
+            <option>Remote</option>
+            <option>Contract</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label><i class="fa fa-rupee-sign"></i> Salary / Stipend</label>
+        <input type="text" name="salary" placeholder="₹5-8 LPA or ₹15,000/month"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fa fa-align-left"></i> Job Description *</label>
+        <textarea name="description" rows="5" placeholder="Describe the role, responsibilities and what you're looking for..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label><i class="fa fa-code"></i> Required Skills <span style="color:var(--gray);font-weight:400">(comma-separated)</span></label>
+        <input type="text" name="required_skills" id="skillInput" placeholder="Python, Flask, SQL, REST API..."/>
+        <div class="form-hint">These skills will be used to calculate match scores for applicants.</div>
+        <div id="skillPreview" style="margin-top:.5rem;"></div>
+      </div>
+      <button type="submit" class="btn btn-teal" style="width:100%;padding:.75rem;justify-content:center;font-size:1rem;">
+        <i class="fa fa-paper-plane"></i> Post Job
+      </button>
+    </form>
+  </div>
+</div>
+<script>
+const si = document.getElementById('skillInput');
+const sp = document.getElementById('skillPreview');
+si.addEventListener('input', ()=>{
+  const skills = si.value.split(',').map(s=>s.trim()).filter(Boolean);
+  sp.innerHTML = skills.map(s=>`<span class="skill-tag">${s}</span>`).join('');
+});
+</script>
+{% endblock %}

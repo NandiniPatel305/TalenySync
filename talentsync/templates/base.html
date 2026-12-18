@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}TalentSync{% endblock %}</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:      #0A1628;
+      --bg2:     #0F2040;
+      --bg3:     #132550;
+      --teal:    #00C2CB;
+      --teal2:   #009BA3;
+      --violet:  #7C5CBF;
+      --mint:    #10B981;
+      --amber:   #F59E0B;
+      --coral:   #F87171;
+      --white:   #FFFFFF;
+      --offwh:   #D4E2F4;
+      --gray:    #6B8CAE;
+      --div:     #1A3060;
+      --radius:  10px;
+      --shadow:  0 4px 20px rgba(0,0,0,0.4);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--offwh); font-family:'Segoe UI',sans-serif; min-height:100vh; }
+
+    /* ── Navbar ── */
+    .navbar {
+      background:var(--bg2);
+      border-bottom:1px solid var(--div);
+      padding:0 2rem;
+      height:60px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      position:sticky; top:0; z-index:100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+    .navbar-brand {
+      font-size:1.4rem; font-weight:800; color:var(--white);
+      text-decoration:none; letter-spacing:1px;
+    }
+    .navbar-brand span { color:var(--teal); }
+    .nav-links { display:flex; align-items:center; gap:0.5rem; }
+    .nav-links a {
+      color:var(--offwh); text-decoration:none; padding:0.4rem 0.8rem;
+      border-radius:6px; font-size:0.9rem; transition:all .2s;
+      display:flex; align-items:center; gap:0.4rem;
+    }
+    .nav-links a:hover, .nav-links a.active { background:var(--div); color:var(--teal); }
+    .nav-badge {
+      background:var(--coral); color:#fff; border-radius:50%;
+      font-size:0.65rem; width:18px; height:18px;
+      display:inline-flex; align-items:center; justify-content:center;
+      margin-left:2px;
+    }
+    .btn {
+      padding:0.45rem 1.1rem; border-radius:7px; font-size:0.875rem;
+      font-weight:600; cursor:pointer; border:none; text-decoration:none;
+      display:inline-flex; align-items:center; gap:0.4rem; transition:all .2s;
+    }
+    .btn-teal    { background:var(--teal);   color:var(--bg);    }
+    .btn-teal:hover { background:var(--teal2); transform:translateY(-1px); }
+    .btn-outline { background:transparent; color:var(--teal); border:1.5px solid var(--teal); }
+    .btn-outline:hover { background:var(--teal); color:var(--bg); }
+    .btn-danger  { background:var(--coral);  color:#fff; }
+    .btn-danger:hover { opacity:.85; }
+    .btn-sm { padding:.3rem .7rem; font-size:.8rem; }
+
+    /* ── Container ── */
+    .container { max-width:1100px; margin:0 auto; padding:2rem 1.5rem; }
+
+    /* ── Cards ── */
+    .card {
+      background:var(--bg2); border:1px solid var(--div);
+      border-radius:var(--radius); padding:1.5rem;
+      box-shadow:var(--shadow);
+    }
+    .card-teal   { border-top:3px solid var(--teal);   }
+    .card-violet { border-top:3px solid var(--violet);  }
+    .card-mint   { border-top:3px solid var(--mint);    }
+    .card-amber  { border-top:3px solid var(--amber);   }
+
+    /* ── Alerts ── */
+    .alerts { padding:0 1.5rem; max-width:1100px; margin:0 auto; }
+    .alert {
+      padding:.7rem 1.2rem; border-radius:8px; margin:.5rem 0;
+      font-size:.9rem; display:flex; align-items:center; gap:.6rem;
+    }
+    .alert-success { background:#0d3322; border:1px solid var(--mint);  color:var(--mint);  }
+    .alert-danger  { background:#3a1010; border:1px solid var(--coral); color:var(--coral); }
+    .alert-info    { background:#0a2a40; border:1px solid var(--teal);  color:var(--teal);  }
+    .alert-warning { background:#3a2a00; border:1px solid var(--amber); color:var(--amber); }
+
+    /* ── Skill Tags ── */
+    .skill-tag {
+      display:inline-block; background:var(--bg3); color:var(--teal);
+      border:1px solid var(--div); border-radius:20px;
+      padding:.25rem .7rem; font-size:.78rem; margin:.2rem;
+    }
+    .skill-tag.matched { background:#0a2a30; border-color:var(--teal); }
+    .skill-tag.missing { background:#2a1020; color:var(--coral); border-color:var(--coral); }
+
+    /* ── Score Badge ── */
+    .score-badge {
+      display:inline-flex; align-items:center; justify-content:center;
+      width:52px; height:52px; border-radius:50%; font-size:1rem; font-weight:800;
+      flex-shrink:0;
+    }
+    .score-high   { background:#0a3020; color:var(--mint);   border:2px solid var(--mint);  }
+    .score-medium { background:#2a2000; color:var(--amber);  border:2px solid var(--amber); }
+    .score-low    { background:#2a1010; color:var(--coral);  border:2px solid var(--coral); }
+
+    /* ── Status Pill ── */
+    .status-pill {
+      display:inline-block; padding:.2rem .65rem; border-radius:20px;
+      font-size:.75rem; font-weight:600;
+    }
+    .status-applied     { background:#0a2a40; color:var(--teal);   }
+    .status-shortlisted { background:#0a3020; color:var(--mint);   }
+    .status-rejected    { background:#2a1010; color:var(--coral);  }
+    .status-hired       { background:#2a2000; color:var(--amber);  }
+
+    /* ── Form ── */
+    .form-group { margin-bottom:1.2rem; }
+    .form-group label { display:block; margin-bottom:.4rem; font-size:.875rem; color:var(--offwh); font-weight:600; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width:100%; padding:.65rem .9rem; background:var(--bg);
+      border:1.5px solid var(--div); border-radius:8px;
+      color:var(--offwh); font-size:.9rem; font-family:inherit;
+      transition:border-color .2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { outline:none; border-color:var(--teal); }
+    .form-group textarea { resize:vertical; min-height:90px; }
+    .form-hint { font-size:.78rem; color:var(--gray); margin-top:.3rem; }
+
+    /* ── Page Header ── */
+    .page-header {
+      border-left:4px solid var(--teal);
+      padding-left:1rem; margin-bottom:1.8rem;
+    }
+    .page-header h1 { font-size:1.6rem; color:var(--white); }
+    .page-header p  { color:var(--gray); font-size:.9rem; margin-top:.25rem; }
+
+    /* ── Stat Cards ── */
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:1rem; margin-bottom:2rem; }
+    .stat-card {
+      background:var(--bg2); border:1px solid var(--div); border-radius:var(--radius);
+      padding:1.2rem 1.4rem; display:flex; align-items:center; gap:1rem;
+    }
+    .stat-icon { font-size:1.6rem; width:44px; text-align:center; }
+    .stat-num  { font-size:1.8rem; font-weight:800; color:var(--white); line-height:1; }
+    .stat-lbl  { font-size:.78rem; color:var(--gray); margin-top:.2rem; }
+
+    /* ── Table ── */
+    table { width:100%; border-collapse:collapse; }
+    th { background:var(--bg3); color:var(--teal); font-size:.8rem; text-transform:uppercase;
+         letter-spacing:.05em; padding:.7rem 1rem; text-align:left; }
+    td { padding:.75rem 1rem; border-bottom:1px solid var(--div); font-size:.875rem; }
+    tr:hover td { background:var(--bg3); }
+
+    /* ── Progress Bar ── */
+    .progress-wrap { background:var(--bg3); border-radius:10px; height:8px; overflow:hidden; }
+    .progress-bar  { height:100%; border-radius:10px; transition:width .6s ease; }
+    .progress-teal   { background:var(--teal);   }
+    .progress-mint   { background:var(--mint);   }
+    .progress-amber  { background:var(--amber);  }
+
+    /* ── Footer ── */
+    .footer {
+      border-top:1px solid var(--div); text-align:center;
+      padding:1.5rem; color:var(--gray); font-size:.82rem; margin-top:4rem;
+    }
+
+    /* ── Grid helpers ── */
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr;  gap:1.2rem; }
+    .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.2rem; }
+    @media(max-width:768px) { .grid-2,.grid-3 { grid-template-columns:1fr; } }
+
+    /* ── Job card ── */
+    .job-card {
+      background:var(--bg2); border:1px solid var(--div); border-radius:var(--radius);
+      padding:1.2rem 1.4rem; display:flex; justify-content:space-between;
+      align-items:flex-start; gap:1rem; transition:border-color .2s, transform .2s;
+    }
+    .job-card:hover { border-color:var(--teal); transform:translateY(-2px); }
+    .job-card-body h3 { font-size:1rem; color:var(--white); margin-bottom:.2rem; }
+    .job-meta { font-size:.8rem; color:var(--gray); display:flex; gap:.8rem; flex-wrap:wrap; margin:.4rem 0; }
+    .job-meta span { display:flex; align-items:center; gap:.3rem; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if session.user_id %}
+<nav class="navbar">
+  <a class="navbar-brand" href="{{ url_for('dashboard') }}">Talent<span>Sync</span></a>
+  <div class="nav-links">
+    <a href="{{ url_for('dashboard') }}"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="{{ url_for('jobs') }}"><i class="fa fa-briefcase"></i> Jobs</a>
+    {% if session.role == 'student' %}
+      <a href="{{ url_for('profile') }}"><i class="fa fa-user"></i> Profile</a>
+      <a href="{{ url_for('my_applications') }}"><i class="fa fa-file-alt"></i> Applications</a>
+      <a href="{{ url_for('courses') }}"><i class="fa fa-book"></i> Courses</a>
+      <a href="{{ url_for('ai_recommendations') }}" style="color:var(--teal);"><i class="fa fa-brain"></i> AI Picks</a>
+      <a href="{{ url_for('chatbot') }}" style="color:var(--violet);"><i class="fa fa-robot"></i> TalentBot</a>
+    {% endif %}
+    {% if session.role == 'recruiter' %}
+      <a href="{{ url_for('post_job') }}"><i class="fa fa-plus-circle"></i> Post Job</a>
+    {% endif %}
+    <a href="{{ url_for('notifications') }}">
+      <i class="fa fa-bell"></i>
+      {% set n = unread_count() %}{% if n > 0 %}<span class="nav-badge">{{ n }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<div class="alerts">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+  <div class="alert alert-{{ cat }}">
+    <i class="fa fa-{% if cat=='success' %}check-circle{% elif cat=='danger' %}exclamation-circle{% elif cat=='warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+    {{ msg }}
+  </div>
+  {% endfor %}
+</div>
+
+{% block content %}{% endblock %}
+
+<div class="footer">
+  &copy; 2024 TalentSync &nbsp;|&nbsp; Built by Nandini Patel, Dhruvi Darji, Jiya Thakker
+</div>
+</body>
+</html>

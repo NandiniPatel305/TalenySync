@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Notifications – TalentSync{% endblock %}
+{% block content %}
+<div class="container" style="max-width:700px;">
+  <div class="page-header">
+    <h1>🔔 Notifications</h1>
+    <p>{{ notifs|length }} total notifications</p>
+  </div>
+
+  {% if notifs %}
+  <div style="display:flex;flex-direction:column;gap:.8rem;">
+  {% for n in notifs %}
+  <div class="card" style="display:flex;align-items:flex-start;gap:1rem;padding:1rem 1.2rem;">
+    <div style="width:40px;height:40px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
+      {% if 'Applied' in n.message or 'application' in n.message %}📋
+      {% elif 'shortlisted' in n.message %}🌟
+      {% elif 'hired' in n.message %}🎉
+      {% elif 'rejected' in n.message %}❌
+      {% elif 'Welcome' in n.message %}👋
+      {% else %}🔔{% endif %}
+    </div>
+    <div style="flex:1">
+      <p style="font-size:.9rem;color:var(--offwh);line-height:1.5;">{{ n.message }}</p>
+      <p style="font-size:.75rem;color:var(--gray);margin-top:.3rem;"><i class="fa fa-clock"></i> {{ n.created_at[:16] }}</p>
+    </div>
+  </div>
+  {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:4rem;color:var(--gray);">
+    <i class="fa fa-bell-slash" style="font-size:2.5rem;margin-bottom:1rem;display:block;"></i>
+    No notifications yet.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

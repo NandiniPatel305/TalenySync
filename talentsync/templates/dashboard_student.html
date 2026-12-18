@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+
+  <div class="page-header">
+    <h1>👋 Hello, {{ session.name }}!</h1>
+    <p>Here are your personalized job matches based on your skills</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card" style="border-top:3px solid var(--teal)">
+      <div class="stat-icon" style="color:var(--teal)"><i class="fa fa-code"></i></div>
+      <div><div class="stat-num" style="color:var(--teal)">{{ stats.skills_count }}</div><div class="stat-lbl">Skills Added</div></div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--violet)">
+      <div class="stat-icon" style="color:var(--violet)"><i class="fa fa-paper-plane"></i></div>
+      <div><div class="stat-num" style="color:var(--violet)">{{ stats.applied }}</div><div class="stat-lbl">Applications Sent</div></div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--mint)">
+      <div class="stat-icon" style="color:var(--mint)"><i class="fa fa-bullseye"></i></div>
+      <div><div class="stat-num" style="color:var(--mint)">{{ stats.top_match }}%</div><div class="stat-lbl">Top Match Score</div></div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--amber)">
+      <div class="stat-icon" style="color:var(--amber)"><i class="fa fa-user-check"></i></div>
+      <div><div class="stat-num" style="color:var(--amber)">{{ 'Complete' if stats.profile_complete else 'Incomplete' }}</div><div class="stat-lbl">Profile Status</div></div>
+    </div>
+  </div>
+
+  <!-- AI Features Banner -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:2rem;">
+    <a href="{{ url_for('ai_recommendations') }}" style="text-decoration:none;">
+      <div style="background:linear-gradient(135deg,#0a2a30,#0a1628);border:1px solid var(--teal);border-radius:10px;padding:1.1rem;transition:transform .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='none'">
+        <div style="font-size:1.5rem;margin-bottom:.4rem;">🧠</div>
+        <div style="color:var(--teal);font-weight:700;font-size:.95rem;">AI Job Picks</div>
+        <div style="color:var(--gray);font-size:.8rem;margin-top:.2rem;">Claude finds your best-fit jobs</div>
+      </div>
+    </a>
+    <a href="{{ url_for('chatbot') }}" style="text-decoration:none;">
+      <div style="background:linear-gradient(135deg,#1a1030,#0a1628);border:1px solid var(--violet);border-radius:10px;padding:1.1rem;transition:transform .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='none'">
+        <div style="font-size:1.5rem;margin-bottom:.4rem;">💬</div>
+        <div style="color:var(--violet);font-weight:700;font-size:.95rem;">TalentBot</div>
+        <div style="color:var(--gray);font-size:.8rem;margin-top:.2rem;">AI career advisor chatbot</div>
+      </div>
+    </a>
+    <a href="{{ url_for('profile') }}" style="text-decoration:none;">
+      <div style="background:linear-gradient(135deg,#0a2010,#0a1628);border:1px solid var(--mint);border-radius:10px;padding:1.1rem;transition:transform .2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='none'">
+        <div style="font-size:1.5rem;margin-bottom:.4rem;">📄</div>
+        <div style="color:var(--mint);font-weight:700;font-size:.95rem;">AI Resume Parser</div>
+        <div style="color:var(--gray);font-size:.8rem;margin-top:.2rem;">Auto-fill profile from resume</div>
+      </div>
+    </a>
+  </div>
+
+  {% if not stats.profile_complete %}
+  <div style="background:#2a2000;border:1px solid var(--amber);border-radius:10px;padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;">
+    <div><strong style="color:var(--amber);">⚠️ Profile Incomplete</strong><br>
+    <span style="font-size:.85rem;color:var(--offwh);">Add your skills and bio to get better job matches.</span></div>
+    <a href="{{ url_for('profile') }}" class="btn btn-teal btn-sm">Complete Profile</a>
+  </div>
+  {% endif %}
+
+  <!-- My Skills -->
+  {% if skills %}
+  <div class="card" style="margin-bottom:1.8rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 style="color:var(--white)"><i class="fa fa-code" style="color:var(--teal)"></i> My Skills</h3>
+      <a href="{{ url_for('profile') }}" class="btn btn-outline btn-sm">Edit Skills</a>
+    </div>
+    <div>{% for s in skills %}<span class="skill-tag">{{ s }}</span>{% endfor %}</div>
+  </div>
+  {% endif %}
+
+  <!-- Top Matches -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+    <h3 style="color:var(--white)"><i class="fa fa-fire" style="color:var(--coral)"></i> Top Job Matches</h3>
+    <a href="{{ url_for('jobs') }}" class="btn btn-outline btn-sm">View All Jobs</a>
+  </div>
+
+  {% if matched %}
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+    {% for item in matched %}
+    {% set job = item.job %}
+    {% set score = item.score %}
+    <div class="job-card">
+      <div class="job-card-body" style="flex:1">
+        <h3>{{ job.title }}</h3>
+        <div class="job-meta">
+          <span><i class="fa fa-building"></i> {{ job.company }}</span>
+          <span><i class="fa fa-map-marker-alt"></i> {{ job.location }}</span>
+          <span><i class="fa fa-clock"></i> {{ job.job_type }}</span>
+          {% if job.salary %}<span><i class="fa fa-rupee-sign"></i> {{ job.salary }}</span>{% endif %}
+        </div>
+        <div>
+          {% for sk in item.req_skills[:5] %}
+            <span class="skill-tag {% if sk in skills %}matched{% endif %}">{{ sk }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.7rem;">
+        {% if score >= 70 %}
+          <div class="score-badge score-high">{{ score }}%</div>
+        {% elif score >= 40 %}
+          <div class="score-badge score-medium">{{ score }}%</div>
+        {% else %}
+          <div class="score-badge score-low">{{ score }}%</div>
+        {% endif %}
+        <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-outline btn-sm">
+          {% if job.id in applied_ids %}✅ Applied{% else %}View{% endif %}
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+  {% else %}
+    <div style="text-align:center;padding:3rem;color:var(--gray);">
+      <i class="fa fa-search" style="font-size:2rem;margin-bottom:1rem;display:block;"></i>
+      No jobs found. <a href="{{ url_for('jobs') }}" style="color:var(--teal)">Browse all jobs</a>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+// Custom Jinja filter for from_json — handled server-side
+// Skills are already parsed in template via job.required_skills
+</script>
+{% endblock %}

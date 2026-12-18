@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>🛡️ Admin Dashboard</h1>
+    <p>Full platform overview and management</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card" style="border-top:3px solid var(--teal)">
+      <div class="stat-icon" style="color:var(--teal)"><i class="fa fa-users"></i></div>
+      <div><div class="stat-num" style="color:var(--teal)">{{ stats.users }}</div><div class="stat-lbl">Total Users</div></div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--violet)">
+      <div class="stat-icon" style="color:var(--violet)"><i class="fa fa-briefcase"></i></div>
+      <div><div class="stat-num" style="color:var(--violet)">{{ stats.jobs }}</div><div class="stat-lbl">Total Jobs</div></div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--mint)">
+      <div class="stat-icon" style="color:var(--mint)"><i class="fa fa-paper-plane"></i></div>
+      <div><div class="stat-num" style="color:var(--mint)">{{ stats.apps }}</div><div class="stat-lbl">Applications</div></div>
+    </div>
+  </div>
+
+  <h3 style="color:var(--white);margin-bottom:1rem;"><i class="fa fa-users" style="color:var(--teal)"></i> All Users</h3>
+  <div class="card" style="padding:0;">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td><strong>{{ u.name }}</strong></td>
+        <td style="color:var(--gray)">{{ u.email }}</td>
+        <td>
+          <span class="status-pill
+            {% if u.role=='student' %}status-applied
+            {% elif u.role=='recruiter' %}status-shortlisted
+            {% else %}status-hired{% endif %}">
+            {{ u.role }}
+          </span>
+        </td>
+        <td style="color:var(--gray);font-size:.82rem;">{{ u.created_at[:10] }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

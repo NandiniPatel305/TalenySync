@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>🏢 Recruiter Dashboard</h1>
+    <p>Manage your job postings and review applications</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card" style="border-top:3px solid var(--violet)">
+      <div class="stat-icon" style="color:var(--violet)"><i class="fa fa-briefcase"></i></div>
+      <div><div class="stat-num" style="color:var(--violet)">{{ stats.jobs_posted }}</div><div class="stat-lbl">Jobs Posted</div></div>
+    </div>
+    <div class="stat-card" style="border-top:3px solid var(--teal)">
+      <div class="stat-icon" style="color:var(--teal)"><i class="fa fa-users"></i></div>
+      <div><div class="stat-num" style="color:var(--teal)">{{ stats.total_applications }}</div><div class="stat-lbl">Total Applications</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+    <h3 style="color:var(--white)"><i class="fa fa-briefcase" style="color:var(--violet)"></i> Your Job Postings</h3>
+    <a href="{{ url_for('post_job') }}" class="btn btn-teal"><i class="fa fa-plus"></i> Post New Job</a>
+  </div>
+
+  {% if jobs %}
+  <div class="card" style="margin-bottom:2rem;padding:0;">
+    <table>
+      <thead><tr><th>Job Title</th><th>Type</th><th>Location</th><th>Posted</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td><strong>{{ job.title }}</strong><br><span style="color:var(--gray);font-size:.8rem;">{{ job.company }}</span></td>
+        <td><span class="status-pill status-applied">{{ job.job_type }}</span></td>
+        <td>{{ job.location }}</td>
+        <td style="color:var(--gray);font-size:.82rem;">{{ job.created_at[:10] }}</td>
+        <td>
+          <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-outline btn-sm">View</a>
+          <form method="POST" action="{{ url_for('delete_job', job_id=job.id) }}" style="display:inline">
+            <button class="btn btn-danger btn-sm" onclick="return confirm('Remove this job?')">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:3rem;color:var(--gray);">
+    No jobs posted yet. <a href="{{ url_for('post_job') }}" style="color:var(--teal)">Post your first job</a>
+  </div>
+  {% endif %}
+
+  {% if recent_apps %}
+  <h3 style="color:var(--white);margin-bottom:1rem;"><i class="fa fa-clock" style="color:var(--amber)"></i> Recent Applications</h3>
+  <div class="card" style="padding:0;">
+    <table>
+      <thead><tr><th>Applicant</th><th>Job</th><th>Match</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+      {% for app in recent_apps %}
+      <tr>
+        <td>{{ app.student_name }}</td>
+        <td>{{ app.job_title }}</td>
+        <td>
+          {% set s = app.match_score %}
+          <span style="color:{% if s>=70 %}var(--mint){% elif s>=40 %}var(--amber){% else %}var(--coral){% endif %};font-weight:700;">{{ s }}%</span>
+        </td>
+        <td><span class="status-pill status-{{ app.status }}">{{ app.status }}</span></td>
+        <td style="display:flex;gap:.3rem;flex-wrap:wrap;">
+          <form method="POST" action="{{ url_for('update_application', app_id=app.id, status='shortlisted') }}"><button class="btn btn-sm" style="background:#0a3020;color:var(--mint);border:1px solid var(--mint)">🌟</button></form>
+          <form method="POST" action="{{ url_for('update_application', app_id=app.id, status='hired') }}"><button class="btn btn-sm" style="background:#2a2000;color:var(--amber);border:1px solid var(--amber)">🎉</button></form>
+          <form method="POST" action="{{ url_for('update_application', app_id=app.id, status='rejected') }}"><button class="btn btn-sm" style="background:#2a1010;color:var(--coral);border:1px solid var(--coral)">❌</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+  <a href="{{ url_for('jobs') }}" style="color:var(--teal);text-decoration:none;font-size:.9rem;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1.5rem;">
+    <i class="fa fa-arrow-left"></i> Back to Jobs
+  </a>
+
+  <div class="grid-2" style="align-items:start;">
+    <!-- Job Info -->
+    <div>
+      <div class="card card-teal" style="margin-bottom:1.2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.8rem;">
+          <div>
+            <h1 style="font-size:1.5rem;color:var(--white);margin-bottom:.3rem;">{{ job.title }}</h1>
+            <div class="job-meta" style="margin:0;">
+              <span><i class="fa fa-building"></i> {{ job.company }}</span>
+              <span><i class="fa fa-map-marker-alt"></i> {{ job.location }}</span>
+              <span><i class="fa fa-clock"></i> {{ job.job_type }}</span>
+              {% if job.salary %}<span><i class="fa fa-rupee-sign"></i> {{ job.salary }}</span>{% endif %}
+            </div>
+          </div>
+          {% if score is not none %}
+          <div style="text-align:center;">
+            {% if score >= 70 %}
+              <div class="score-badge score-high" style="width:64px;height:64px;font-size:1.1rem;">{{ score }}%</div>
+            {% elif score >= 40 %}
+              <div class="score-badge score-medium" style="width:64px;height:64px;font-size:1.1rem;">{{ score }}%</div>
+            {% else %}
+              <div class="score-badge score-low" style="width:64px;height:64px;font-size:1.1rem;">{{ score }}%</div>
+            {% endif %}
+            <div style="font-size:.72rem;color:var(--gray);margin-top:.3rem;">Your Match</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <hr style="border-color:var(--div);margin:1.2rem 0;">
+
+        <h4 style="color:var(--offwh);margin-bottom:.8rem;">Job Description</h4>
+        <p style="color:var(--gray);line-height:1.7;font-size:.9rem;">{{ job.description }}</p>
+
+        <h4 style="color:var(--offwh);margin:1.2rem 0 .6rem;">Required Skills</h4>
+        <div>
+        {% for sk in req_skills %}
+          <span class="skill-tag {% if sk in my_skills %}matched{% else %}missing{% endif %}">
+            {% if sk in my_skills %}✓ {% else %}+ {% endif %}{{ sk }}
+          </span>
+        {% endfor %}
+        </div>
+        {% if my_skills %}
+        <p style="font-size:.78rem;color:var(--gray);margin-top:.6rem;">
+          <span style="color:var(--teal)">✓ Green</span> = you have it &nbsp;|&nbsp;
+          <span style="color:var(--coral)">+ Red</span> = you need it
+        </p>
+        {% endif %}
+
+        <div style="margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid var(--div);">
+          <div style="font-size:.82rem;color:var(--gray);margin-bottom:.5rem;">
+            Posted by {{ job.recruiter_name }} on {{ job.created_at[:10] }}
+          </div>
+          {% if session.role == 'student' %}
+            {% if applied %}
+              <div class="btn btn-teal" style="opacity:.7;cursor:default;">✅ Already Applied</div>
+            {% else %}
+              <form method="POST" action="{{ url_for('apply_job', job_id=job.id) }}">
+                <button type="submit" class="btn btn-teal" style="padding:.75rem 2rem;">
+                  <i class="fa fa-paper-plane"></i> Apply Now
+                </button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      {% if session.role == 'student' and my_skills %}
+      <div class="card card-mint" style="margin-bottom:1.2rem;">
+        <h4 style="color:var(--mint);margin-bottom:1rem;"><i class="fa fa-chart-bar"></i> Match Breakdown</h4>
+        {% for sk in req_skills %}
+        <div style="margin-bottom:.7rem;">
+          <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.3rem;">
+            <span>{{ sk }}</span>
+            <span style="color:{% if sk in my_skills %}var(--mint){% else %}var(--coral){% endif %}">
+              {% if sk in my_skills %}✓ Have it{% else %}Missing{% endif %}
+            </span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar {% if sk in my_skills %}progress-mint{% else %}" style="background:var(--div){% endif %}" style="width:{% if sk in my_skills %}100{% else %}0{% endif %}%"></div></div>
+        </div>
+        {% endfor %}
+        <div style="margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--div);font-size:.85rem;">
+          <strong style="color:var(--white);">Overall Score: </strong>
+          <span style="color:{% if score>=70 %}var(--mint){% elif score>=40 %}var(--amber){% else %}var(--coral){% endif %};font-size:1.1rem;font-weight:800;">{{ score }}%</span>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card card-amber">
+        <h4 style="color:var(--amber);margin-bottom:.8rem;"><i class="fa fa-lightbulb"></i> Tips to Improve</h4>
+        <ul style="list-style:none;font-size:.85rem;color:var(--offwh);line-height:1.8;">
+          {% for sk in req_skills %}
+            {% if sk not in my_skills %}
+            <li>📚 Learn <strong style="color:var(--amber);">{{ sk }}</strong></li>
+            {% endif %}
+          {% endfor %}
+          {% if score == 100 %}
+          <li style="color:var(--mint);">🎉 Perfect match! Apply now.</li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Applicants (recruiter only) -->
+  {% if applicants %}
+  <div style="margin-top:2rem;">
+    <h3 style="color:var(--white);margin-bottom:1rem;"><i class="fa fa-users" style="color:var(--violet)"></i> Applicants ({{ applicants|length }})</h3>
+    <div class="card" style="padding:0;">
+      <table>
+        <thead><tr><th>Name</th><th>Skills</th><th>Match</th><th>Status</th><th>Resume</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for app in applicants %}
+        {% set app_skills = app.skills | from_json if app.skills else [] %}
+        <tr>
+          <td><strong>{{ app.name }}</strong><br><span style="font-size:.78rem;color:var(--gray)">{{ app.education }}</span></td>
+          <td>{% for sk in app_skills[:3] %}<span class="skill-tag" style="font-size:.72rem">{{ sk }}</span>{% endfor %}{% if app_skills|length > 3 %}<span style="color:var(--gray);font-size:.75rem"> +{{ app_skills|length - 3 }}</span>{% endif %}</td>
+          <td><span style="color:{% if app.match_score>=70 %}var(--mint){% elif app.match_score>=40 %}var(--amber){% else %}var(--coral){% endif %};font-weight:700;font-size:1rem;">{{ app.match_score }}%</span></td>
+          <td><span class="status-pill status-{{ app.status }}">{{ app.status }}</span></td>
+          <td>{% if app.resume_filename %}<a href="{{ url_for('static', filename='uploads/' + app.resume_filename) }}" target="_blank" class="btn btn-outline btn-sm"><i class="fa fa-file"></i></a>{% else %}<span style="color:var(--gray);font-size:.8rem">None</span>{% endif %}</td>
+          <td style="display:flex;gap:.3rem;">
+            <form method="POST" action="{{ url_for('update_application', app_id=app.id, status='shortlisted') }}"><button class="btn btn-sm" style="background:#0a3020;color:var(--mint);border:1px solid var(--mint)" title="Shortlist">🌟</button></form>
+            <form method="POST" action="{{ url_for('update_application', app_id=app.id, status='hired') }}"><button class="btn btn-sm" style="background:#2a2000;color:var(--amber);border:1px solid var(--amber)" title="Hire">🎉</button></form>
+            <form method="POST" action="{{ url_for('update_application', app_id=app.id, status='rejected') }}"><button class="btn btn-sm" style="background:#2a1010;color:var(--coral);border:1px solid var(--coral)" title="Reject">❌</button></form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Register – TalentSync{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:2rem;">
+  <div style="width:100%;max-width:460px;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div style="font-size:2.5rem;margin-bottom:.5rem;">🚀</div>
+      <h2 style="color:var(--white);font-size:1.6rem;">Create Your Account</h2>
+      <p style="color:var(--gray);font-size:.9rem;margin-top:.3rem;">Join TalentSync and find your perfect match</p>
+    </div>
+    <div class="card card-violet">
+      <form method="POST">
+        <div class="form-group">
+          <label><i class="fa fa-user"></i> Full Name</label>
+          <input type="text" name="name" placeholder="Nandini Patel" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fa fa-envelope"></i> Email Address</label>
+          <input type="email" name="email" placeholder="you@example.com" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fa fa-lock"></i> Password</label>
+          <input type="password" name="password" placeholder="Minimum 6 characters" minlength="6" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fa fa-user-tag"></i> I am a…</label>
+          <select name="role">
+            <option value="student">🎓 Student / Job Seeker</option>
+            <option value="recruiter">🏢 Recruiter / Company</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-teal" style="width:100%;padding:.75rem;font-size:1rem;justify-content:center;margin-top:.5rem;">
+          <i class="fa fa-user-plus"></i> Create Account
+        </button>
+      </form>
+      <div style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--div);text-align:center;">
+        <p style="font-size:.85rem;color:var(--gray);">Already have an account? <a href="{{ url_for('login') }}" style="color:var(--teal);">Login here</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

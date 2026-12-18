@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}My Profile – TalentSync{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>👤 My Profile</h1>
+    <p>Keep your profile updated for better job matches</p>
+  </div>
+
+  <div class="grid-2">
+    <!-- Edit Form -->
+    <div class="card card-teal">
+      <h3 style="color:var(--white);margin-bottom:1.2rem;"><i class="fa fa-edit" style="color:var(--teal)"></i> Edit Profile</h3>
+
+      <!-- AI Resume Parser Button -->
+      {% if prof and prof.resume_filename %}
+      <div style="background:linear-gradient(135deg,#0a2a30,#0a1628);border:1px solid var(--teal);border-radius:10px;padding:1rem;margin-bottom:1.2rem;">
+        <div style="font-size:.85rem;color:var(--teal);font-weight:700;margin-bottom:.4rem;">🤖 AI Resume Parser</div>
+        <div style="font-size:.8rem;color:var(--gray);margin-bottom:.7rem;">Let AI read your resume and auto-fill your profile skills, bio and experience instantly.</div>
+        <button onclick="parseResume()" class="btn btn-teal btn-sm" id="parseBtn">
+          <i class="fa fa-magic"></i> Auto-fill from Resume
+        </button>
+        <div id="parseStatus" style="margin-top:.5rem;font-size:.82rem;"></div>
+      </div>
+      {% endif %}
+      <form method="POST" enctype="multipart/form-data">
+
+        <div class="form-group">
+          <label><i class="fa fa-align-left"></i> Bio / About You</label>
+          <textarea name="bio" placeholder="Tell recruiters about yourself...">{{ prof.bio if prof and prof.bio else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa fa-code"></i> Skills <span style="color:var(--gray);font-weight:400">(comma-separated)</span></label>
+          <input type="text" name="skills" id="skillsInput"
+                 value="{{ skills | join(', ') }}"
+                 placeholder="Python, React, SQL, Flask..."/>
+          <div class="form-hint">Type and press comma to add skills. Example: Python, React, SQL</div>
+          <div id="skillPreview" style="margin-top:.5rem;"></div>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa fa-graduation-cap"></i> Education</label>
+          <input type="text" name="education"
+                 value="{{ prof.education if prof and prof.education else '' }}"
+                 placeholder="B.Tech Computer Science, GCET 2024"/>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa fa-briefcase"></i> Work Experience</label>
+          <textarea name="experience" placeholder="Intern at StartupX (6 months), Freelance Developer (1 year)...">{{ prof.experience if prof and prof.experience else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa fa-map-marker-alt"></i> Location</label>
+          <input type="text" name="location"
+                 value="{{ prof.location if prof and prof.location else '' }}"
+                 placeholder="Ahmedabad, Gujarat"/>
+        </div>
+
+        <div class="form-group">
+          <label><i class="fa fa-file-pdf"></i> Resume (PDF/DOC – max 5MB)</label>
+          <input type="file" name="resume" accept=".pdf,.doc,.docx"
+                 style="padding:.5rem;cursor:pointer;"/>
+          {% if prof and prof.resume_filename %}
+          <div class="form-hint">Current: <a href="{{ url_for('static', filename='uploads/' + prof.resume_filename) }}" target="_blank" style="color:var(--teal)">{{ prof.resume_filename }}</a></div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-teal" style="width:100%;justify-content:center;padding:.75rem;">
+          <i class="fa fa-save"></i> Save Profile
+        </button>
+      </form>
+    </div>
+
+    <!-- Preview -->
+    <div>
+      <div class="card card-violet" style="margin-bottom:1.2rem;">
+        <h3 style="color:var(--white);margin-bottom:1.2rem;"><i class="fa fa-eye" style="color:var(--violet)"></i> Profile Preview</h3>
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem;">
+          <div style="width:60px;height:60px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:var(--bg);">
+            {{ session.name[0] }}
+          </div>
+          <div>
+            <div style="font-size:1.1rem;font-weight:700;color:var(--white)">{{ session.name }}</div>
+            <div style="font-size:.82rem;color:var(--gray)">{{ prof.location if prof and prof.location else 'Location not set' }}</div>
+          </div>
+        </div>
+        {% if prof and prof.bio %}
+        <p style="font-size:.88rem;color:var(--offwh);line-height:1.6;margin-bottom:1rem;">{{ prof.bio }}</p>
+        {% endif %}
+        {% if prof and prof.education %}
+        <div style="font-size:.85rem;color:var(--gray);margin-bottom:.4rem;"><i class="fa fa-graduation-cap" style="color:var(--teal)"></i> {{ prof.education }}</div>
+        {% endif %}
+        {% if prof and prof.experience %}
+        <div style="font-size:.85rem;color:var(--gray);"><i class="fa fa-briefcase" style="color:var(--violet)"></i> {{ prof.experience }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Skills -->
+      <div class="card card-mint">
+        <h3 style="color:var(--white);margin-bottom:1rem;"><i class="fa fa-code" style="color:var(--mint)"></i> My Skills ({{ skills|length }})</h3>
+        {% if skills %}
+          {% for s in skills %}<span class="skill-tag">{{ s }}</span>{% endfor %}
+        {% else %}
+          <p style="color:var(--gray);font-size:.88rem;">No skills added yet. Add some above!</p>
+        {% endif %}
+      </div>
+
+      {% if skills %}
+      <!-- Skill Gap Tip -->
+      <div class="card card-amber" style="margin-top:1.2rem;">
+        <h3 style="color:var(--amber);margin-bottom:.8rem;"><i class="fa fa-lightbulb"></i> Skill Gap Tips</h3>
+        <p style="font-size:.85rem;color:var(--offwh);line-height:1.6;">
+          Based on current job market trends, consider adding:
+          {% set suggestions = ['Docker','Git','REST API','TypeScript','MongoDB'] %}
+          {% for s in suggestions %}{% if s not in skills %}<span class="skill-tag missing">+ {{ s }}</span>{% endif %}{% endfor %}
+        </p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+const input = document.getElementById('skillsInput');
+const preview = document.getElementById('skillPreview');
+function updatePreview() {
+  const skills = input.value.split(',').map(s=>s.trim()).filter(Boolean);
+  preview.innerHTML = skills.map(s=>`<span class="skill-tag">${s}</span>`).join('');
+}
+input.addEventListener('input', updatePreview);
+updatePreview();
+
+async function parseResume() {
+  const btn = document.getElementById('parseBtn');
+  const status = document.getElementById('parseStatus');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> AI is reading your resume...';
+  status.innerHTML = '<span style="color:var(--teal)">⏳ This takes about 5-10 seconds...</span>';
+
+  try {
+    const res  = await fetch('/ai/parse-resume', { method: 'POST' });
+    const data = await res.json();
+    if (data.error) {
+      status.innerHTML = `<span style="color:var(--coral)">❌ ${data.error}</span>`;
+    } else {
+      const d = data.data;
+      if (d.skills)     document.querySelector('[name=skills]').value     = d.skills.join(', ');
+      if (d.bio)        document.querySelector('[name=bio]').value         = d.bio;
+      if (d.education)  document.querySelector('[name=education]').value   = d.education;
+      if (d.experience) document.querySelector('[name=experience]').value  = d.experience;
+      updatePreview();
+      status.innerHTML = '<span style="color:var(--mint)">✅ Profile auto-filled! Review and click Save.</span>';
+    }
+  } catch(e) {
+    status.innerHTML = '<span style="color:var(--coral)">❌ Error connecting to AI.</span>';
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fa fa-magic"></i> Auto-fill from Resume';
+}
+</script>
+{% endblock %}
